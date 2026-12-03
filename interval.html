@@ -1,0 +1,1552 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Chanter les intervalles</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #e9eef5;
+        --surface: #f8fafd;
+        --ink: #1c2541;
+        --muted: #5b6782;
+        --line: #c9d2e1;
+        --band: #2a9d8f;
+        --band-soft: rgba(42, 157, 143, 0.16);
+        --trace: #6c3bd1;
+        --root: #9aa6bd;
+        --ok: #1f8a5b;
+        --warn: #c2410c;
+        --btn: #1c2541;
+        --btn-ink: #f8fafd;
+        color-scheme: light;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121826;
+          --surface: #1a2234;
+          --ink: #e6ebf5;
+          --muted: #9aa6bd;
+          --line: #2e3a52;
+          --band: #3cc4b3;
+          --band-soft: rgba(60, 196, 179, 0.16);
+          --trace: #b391ff;
+          --root: #5b6782;
+          --ok: #4ade9a;
+          --warn: #fb923c;
+          --btn: #e6ebf5;
+          --btn-ink: #121826;
+          color-scheme: dark;
+        }
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: inherit;
+      }
+      html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family:
+          "Bricolage Grotesque",
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        font-size: 16px;
+        line-height: 1.45;
+      }
+      .wrap {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 24px 20px 48px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+      }
+      h1 {
+        font-size: clamp(1.6rem, 3vw, 2.1rem);
+        font-weight: 800;
+        margin: 0;
+        letter-spacing: -0.02em;
+      }
+      header p {
+        margin: 0;
+        color: var(--muted);
+        max-width: 52ch;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 20px;
+      }
+      @media (max-width: 860px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 20px;
+      }
+      .prompt {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .ivname {
+        font-size: clamp(2.4rem, 7vw, 4.2rem);
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.03em;
+      }
+      .ivname .dir {
+        font-weight: 400;
+        color: var(--muted);
+        margin-left: 0.15em;
+      }
+      .ivsub {
+        color: var(--muted);
+        margin-top: 6px;
+        min-height: 1.45em;
+      }
+      .notes {
+        display: flex;
+        gap: 18px;
+        font-size: 1.05rem;
+      }
+      .notes span {
+        color: var(--muted);
+      }
+      .notes b {
+        color: var(--ink);
+        font-size: 1.5rem;
+        display: block;
+        font-weight: 600;
+      }
+      .status {
+        margin: 16px 0 10px;
+        font-weight: 600;
+        min-height: 1.45em;
+      }
+      .status.ok {
+        color: var(--ok);
+      }
+      .status.warn {
+        color: var(--warn);
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 300px;
+        border-radius: 10px;
+        background: var(--bg);
+      }
+      .readout {
+        display: grid;
+        grid-template-columns: auto auto auto 1fr;
+        gap: 18px;
+        align-items: center;
+        margin-top: 12px;
+      }
+      .readout .lab {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .readout b {
+        font-size: 1.4rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .hold {
+        height: 10px;
+        border-radius: 5px;
+        background: var(--bg);
+        overflow: hidden;
+        border: 1px solid var(--line);
+      }
+      .hold div {
+        height: 100%;
+        width: 0;
+        background: var(--band);
+        transition: width 0.08s linear;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+      }
+      button {
+        font: inherit;
+        font-weight: 600;
+        border-radius: 10px;
+        padding: 10px 16px;
+        cursor: pointer;
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--ink);
+      }
+      button.primary {
+        background: var(--btn);
+        color: var(--btn-ink);
+        border-color: var(--btn);
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 3px solid var(--trace);
+        outline-offset: 2px;
+      }
+      .keys {
+        color: var(--muted);
+        font-size: 0.85rem;
+        margin: 12px 0 0;
+      }
+      kbd {
+        font-family: inherit;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 0 5px;
+      }
+      aside {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      h2 {
+        font-size: 1.15rem;
+        margin: 0 0 12px;
+        font-weight: 600;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 14px;
+      }
+      .chip {
+        position: relative;
+      }
+      .chip input {
+        position: absolute;
+        opacity: 0;
+        inset: 0;
+        cursor: pointer;
+      }
+      .chip span {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        font-weight: 600;
+        font-size: 0.92rem;
+        min-width: 40px;
+        text-align: center;
+      }
+      .chip input:checked + span {
+        background: var(--ink);
+        color: var(--surface);
+        border-color: var(--ink);
+      }
+      .chip input:focus-visible + span {
+        outline: 3px solid var(--trace);
+        outline-offset: 2px;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin: 10px 0;
+      }
+      .row label {
+        color: var(--muted);
+      }
+      select,
+      input[type="range"] {
+        font: inherit;
+        color: var(--ink);
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 4px 6px;
+      }
+      input[type="range"] {
+        padding: 0;
+        accent-color: var(--trace);
+        width: 130px;
+      }
+      .check {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        margin: 8px 0;
+        color: var(--ink);
+      }
+      .check input {
+        margin-top: 4px;
+        accent-color: var(--trace);
+      }
+      .small {
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+        font-size: 0.92rem;
+      }
+      th,
+      td {
+        text-align: right;
+        padding: 5px 4px;
+        border-bottom: 1px solid var(--line);
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      th {
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .linkbtn {
+        border: none;
+        padding: 0;
+        background: none;
+        color: var(--muted);
+        text-decoration: underline;
+        font-weight: 400;
+        font-size: 0.85rem;
+        margin-top: 10px;
+      }
+      @media (max-width: 560px) {
+        .readout {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .hold div {
+          transition: none;
+        }
+      }
+      .lang {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        color: var(--muted);
+      }
+      .headtext {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="headtext">
+          <h1 data-i18n="title"></h1>
+          <p data-i18n="intro"></p>
+        </div>
+        <label class="lang"
+          ><span data-i18n="language"></span>
+          <select id="lang">
+            <option value="fr">Français</option>
+            <option value="en">English</option>
+          </select></label
+        >
+      </header>
+
+      <div class="grid">
+        <main class="panel">
+          <div class="prompt">
+            <div>
+              <div class="ivname" id="ivName"></div>
+              <div class="ivsub" id="ivSub"></div>
+            </div>
+            <div class="notes">
+              <span><span data-i18n="root"></span><b id="rootName">–</b></span>
+              <span
+                ><span data-i18n="target"></span><b id="targetName">–</b></span
+              >
+            </div>
+          </div>
+          <div class="status" id="status" aria-live="polite"></div>
+          <canvas id="trace"></canvas>
+          <div class="readout">
+            <div>
+              <div class="lab" data-i18n="singing"></div>
+              <b id="youNote">–</b>
+            </div>
+            <div>
+              <div class="lab" data-i18n="offTarget"></div>
+              <b id="cents">–</b>
+            </div>
+            <div>
+              <div class="lab" data-i18n="sungInterval"></div>
+              <b id="sungIv">–</b>
+            </div>
+            <div>
+              <div class="lab" data-i18n="hold"></div>
+              <div class="hold"><div id="holdBar"></div></div>
+            </div>
+          </div>
+          <div class="controls">
+            <button class="primary" id="startBtn"></button>
+            <button id="rootBtn" disabled data-i18n="replayRoot"></button>
+            <button id="targetBtn" disabled data-i18n="hearTarget"></button>
+            <button id="bothBtn" disabled data-i18n="hearBoth"></button>
+            <button id="nextBtn" disabled data-i18n="skip"></button>
+          </div>
+          <p class="keys" data-i18n-html="keys"></p>
+        </main>
+
+        <aside>
+          <section class="panel">
+            <h2 data-i18n="practice"></h2>
+            <div class="chips" id="chips"></div>
+            <div class="row">
+              <label for="dir" data-i18n="direction"></label>
+              <select id="dir">
+                <option value="up" data-i18n="up"></option>
+                <option value="down" data-i18n="down"></option>
+                <option value="both" data-i18n="both"></option>
+              </select>
+            </div>
+            <div class="row">
+              <label for="voice" data-i18n="voice"></label
+              ><select id="voice"></select>
+            </div>
+            <div class="row">
+              <label for="low" data-i18n="lowest"></label
+              ><select id="low"></select>
+            </div>
+            <div class="row">
+              <label for="high" data-i18n="highest"></label
+              ><select id="high"></select>
+            </div>
+            <div class="row">
+              <label for="tol"
+                ><span data-i18n="tolerance"></span>
+                <span id="tolVal"></span></label
+              ><input
+                type="range"
+                id="tol"
+                min="10"
+                max="50"
+                step="5"
+                value="25"
+              />
+            </div>
+            <div class="row">
+              <label for="hold"
+                ><span data-i18n="holdTime"></span>
+                <span id="holdVal"></span></label
+              ><input
+                type="range"
+                id="hold"
+                min="0.4"
+                max="2"
+                step="0.1"
+                value="0.8"
+              />
+            </div>
+            <div class="row">
+              <label for="names" data-i18n="noteNames"></label>
+              <select id="names">
+                <option value="sol">Do Ré Mi (Do3)</option>
+                <option value="en">C D E (C4)</option>
+              </select>
+            </div>
+            <label class="check"
+              ><input type="checkbox" id="matchRoot" />
+              <span data-i18n="optMatchRoot"></span
+            ></label>
+            <label class="check"
+              ><input type="checkbox" id="showTarget" checked />
+              <span data-i18n="optShowTarget"></span
+            ></label>
+            <label class="check"
+              ><input type="checkbox" id="showHint" checked />
+              <span data-i18n="optHint"></span
+            ></label>
+            <label class="check"
+              ><input type="checkbox" id="anyOctave" />
+              <span data-i18n="optAnyOctave"></span
+            ></label>
+            <label class="check"
+              ><input type="checkbox" id="drone" />
+              <span
+                ><span data-i18n="optDrone"></span>
+                <span class="small" data-i18n="headphones"></span></span
+            ></label>
+            <label class="check"
+              ><input type="checkbox" id="autoNext" checked />
+              <span data-i18n="optAutoNext"></span
+            ></label>
+          </section>
+          <section class="panel">
+            <h2 data-i18n="results"></h2>
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="thInterval"></th>
+                  <th data-i18n="thTries"></th>
+                  <th data-i18n="thUnaided"></th>
+                  <th data-i18n="thAvg"></th>
+                </tr>
+              </thead>
+              <tbody id="statsBody"></tbody>
+            </table>
+            <p class="small" id="statsEmpty" data-i18n="statsEmpty"></p>
+            <button class="linkbtn" id="resetStats" data-i18n="reset"></button>
+          </section>
+        </aside>
+      </div>
+    </div>
+    <script>
+      (() => {
+        "use strict";
+        const $ = (id) => document.getElementById(id);
+        const NB = "\u202f"; // espace fine insécable (ponctuation française)
+
+        /* ---------- textes ---------- */
+        const T = {
+          fr: {
+            title: "Chanter les intervalles",
+            intro:
+              "Écoutez une note de départ, chantez l’intervalle au-dessus ou en dessous, et tenez-le juste. Un casque aide beaucoup : le micro n’entend alors que votre voix.",
+            language: "Langue",
+            root: "Départ",
+            target: "Cible",
+            singing: "Vous chantez",
+            offTarget: "Écart",
+            sungInterval: "Intervalle chanté",
+            hold: "Tenue",
+            start: "Démarrer",
+            newInterval: "Nouvel intervalle",
+            replayRoot: "Réécouter le départ",
+            hearTarget: "Écouter la cible",
+            hearBoth: "Écouter les deux ensemble",
+            skip: "Passer",
+            keys: "<kbd>Espace</kbd> réécouter le départ · <kbd>T</kbd> écouter la cible · <kbd>B</kbd> les deux ensemble · <kbd>N</kbd> suivant",
+            practice: "Entraînement",
+            direction: "Sens",
+            up: "Ascendant",
+            down: "Descendant",
+            both: "Les deux",
+            voice: "Voix",
+            custom: "Personnalisée",
+            lowest: "Plus grave",
+            highest: "Plus aiguë",
+            tolerance: "Tolérance",
+            holdTime: "Durée de tenue",
+            noteNames: "Noms des notes",
+            optMatchRoot: "Chanter d’abord la note de départ",
+            optShowTarget: "Afficher le nom de la note cible",
+            optHint: "Afficher un repère (chanson)",
+            optAnyOctave: "Accepter n’importe quelle octave",
+            optDrone: "Faire tenir la note de départ pendant que je chante",
+            headphones: "(casque indispensable)",
+            optAutoNext: "Passer automatiquement à l’intervalle suivant",
+            results: "Vos résultats",
+            thInterval: "Intervalle",
+            thTries: "Essais",
+            thUnaided: "Sans aide",
+            thAvg: "Écart moy.",
+            statsEmpty:
+              "Vos résultats s’afficheront après le premier intervalle.",
+            reset: "Effacer les résultats",
+            canvasLabel:
+              "Courbe de hauteur : la note que vous chantez au fil du temps, comparée à la note cible",
+            ready: "Prêt",
+            unison: "Unisson",
+            semisShort: (n) => `${n} demi-tons`,
+            pressStart: "Appuyez sur Démarrer et autorisez l’accès au micro.",
+            voices: ["Basse", "Baryton", "Ténor", "Alto", "Soprano"],
+            thinkOf: (h) => `Repère${NB}: ${h}`,
+            semis: (n, up) =>
+              `${n} demi-ton${n > 1 ? "s" : ""} vers le ${up ? "haut" : "bas"}`,
+            singRootFirst: "Chantez d’abord la note de départ.",
+            singTarget: (up) =>
+              `Chantez maintenant la note cible, vers le ${up ? "haut" : "bas"}.`,
+            goodRoot: (up) =>
+              `Bonne note de départ. Chantez maintenant la cible, vers le ${up ? "haut" : "bas"}.`,
+            inTune: (m, c, rev) =>
+              `Juste${NB}! ${noteName(m)}, écart moyen ${c}${NB}¢${rev ? " (après écoute)" : ""}.`,
+            pickOne: "Choisissez au moins un intervalle dans Entraînement.",
+            tooNarrow:
+              "Votre tessiture est trop étroite pour cet intervalle. Élargissez Plus grave et Plus aiguë.",
+            micBlocked:
+              "Le micro est bloqué. Autorisez l’accès au micro pour cette page dans votre navigateur, puis appuyez de nouveau sur Démarrer.",
+            cents: (c) =>
+              `${c > 0 ? "+" : c < 0 ? "−" : ""}${Math.abs(c)}${NB}¢`,
+            tolFmt: (v) => `±${v}${NB}¢`,
+            holdFmt: (v) => `${v.toFixed(1).replace(".", ",")}${NB}s`,
+          },
+          en: {
+            title: "Interval Singer",
+            intro:
+              "Hear a root note, sing the interval above or below it, and hold it in tune. Headphones help: they keep the reference note out of the microphone.",
+            language: "Language",
+            root: "Root",
+            target: "Target",
+            singing: "You’re singing",
+            offTarget: "Off target",
+            sungInterval: "Interval sung",
+            hold: "Hold",
+            start: "Start",
+            newInterval: "New interval",
+            replayRoot: "Replay root",
+            hearTarget: "Hear target",
+            hearBoth: "Hear both together",
+            skip: "Skip",
+            keys: "<kbd>Space</kbd> replay root · <kbd>T</kbd> hear target · <kbd>B</kbd> both together · <kbd>N</kbd> next",
+            practice: "Practice",
+            direction: "Direction",
+            up: "Ascending",
+            down: "Descending",
+            both: "Both",
+            voice: "Voice",
+            custom: "Custom",
+            lowest: "Lowest",
+            highest: "Highest",
+            tolerance: "Tolerance",
+            holdTime: "Hold time",
+            noteNames: "Note names",
+            optMatchRoot: "Sing the root first",
+            optShowTarget: "Show target note name",
+            optHint: "Show a song hint",
+            optAnyOctave: "Accept any octave",
+            optDrone: "Keep the root sounding while I sing",
+            headphones: "(headphones required)",
+            optAutoNext: "Go to the next interval automatically",
+            results: "Your results",
+            thInterval: "Interval",
+            thTries: "Tries",
+            thUnaided: "Unaided",
+            thAvg: "Avg ¢",
+            statsEmpty: "Results appear after your first interval.",
+            reset: "Reset results",
+            canvasLabel:
+              "Pitch trace: your sung pitch over time against the target note",
+            ready: "Ready",
+            unison: "Unison",
+            semisShort: (n) => `${n} semitones`,
+            pressStart: "Press Start and allow microphone access.",
+            voices: ["Bass", "Baritone", "Tenor", "Alto", "Soprano"],
+            thinkOf: (h) => `Think of ${h}`,
+            semis: (n, up) =>
+              `${n} semitone${n > 1 ? "s" : ""} ${up ? "up" : "down"}`,
+            singRootFirst: "Sing the root note back first.",
+            singTarget: (up) =>
+              `Now sing the target note, ${up ? "above" : "below"}.`,
+            goodRoot: (up) =>
+              `Good root. Now sing the target, ${up ? "above" : "below"}.`,
+            inTune: (m, c, rev) =>
+              `In tune: ${noteName(m)}, average ${c}¢ off${rev ? " (after hearing it)" : ""}.`,
+            pickOne: "Pick at least one interval in Practice.",
+            tooNarrow:
+              "Your range is too narrow for this interval. Widen Lowest and Highest.",
+            micBlocked:
+              "The microphone is blocked. Allow microphone access for this page in your browser, then press Start again.",
+            cents: (c) => `${c > 0 ? "+" : c < 0 ? "−" : ""}${Math.abs(c)}¢`,
+            tolFmt: (v) => `±${v}¢`,
+            holdFmt: (v) => `${v.toFixed(1)} s`,
+          },
+        };
+        const NAMES = {
+          en: ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"],
+          sol: [
+            "Do",
+            "Do♯",
+            "Ré",
+            "Mi♭",
+            "Mi",
+            "Fa",
+            "Fa♯",
+            "Sol",
+            "La♭",
+            "La",
+            "Si♭",
+            "Si",
+          ],
+        };
+        // k = clé interne (stats) ; abr/nom/repères par langue
+        const INTERVALS = [
+          {
+            s: 1,
+            k: "m2",
+            fr: {
+              a: "2m",
+              n: "Seconde mineure",
+              up: "« Les Dents de la mer »",
+              down: "« La Lettre à Élise »",
+            },
+            en: {
+              a: "m2",
+              n: "Minor 2nd",
+              up: "“Jaws” theme",
+              down: "“Für Elise”",
+            },
+          },
+          {
+            s: 2,
+            k: "M2",
+            fr: {
+              a: "2M",
+              n: "Seconde majeure",
+              up: "« Au clair de la lune » (« lu-ne »)",
+              down: "« Three Blind Mice »",
+            },
+            en: {
+              a: "M2",
+              n: "Major 2nd",
+              up: "“Happy Birthday”",
+              down: "“Three Blind Mice”",
+            },
+          },
+          {
+            s: 3,
+            k: "m3",
+            fr: {
+              a: "3m",
+              n: "Tierce mineure",
+              up: "« Greensleeves »",
+              down: "« Hey Jude »",
+            },
+            en: {
+              a: "m3",
+              n: "Minor 3rd",
+              up: "“Greensleeves”",
+              down: "“Hey Jude”",
+            },
+          },
+          {
+            s: 4,
+            k: "M3",
+            fr: {
+              a: "3M",
+              n: "Tierce majeure",
+              up: "« Oh When the Saints »",
+              down: "« Swing Low, Sweet Chariot »",
+            },
+            en: {
+              a: "M3",
+              n: "Major 3rd",
+              up: "“When the Saints Go Marching In”",
+              down: "“Swing Low, Sweet Chariot”",
+            },
+          },
+          {
+            s: 5,
+            k: "P4",
+            fr: {
+              a: "4J",
+              n: "Quarte juste",
+              up: "« La Marseillaise » (« Al-lons »)",
+              down: "« Une petite musique de nuit »",
+            },
+            en: {
+              a: "P4",
+              n: "Perfect 4th",
+              up: "“Here Comes the Bride”",
+              down: "“Eine kleine Nachtmusik”",
+            },
+          },
+          {
+            s: 6,
+            k: "TT",
+            fr: {
+              a: "Tr",
+              n: "Triton",
+              up: "« Maria » (West Side Story)",
+              down: "",
+            },
+            en: {
+              a: "TT",
+              n: "Tritone",
+              up: "“Maria” (West Side Story)",
+              down: "",
+            },
+          },
+          {
+            s: 7,
+            k: "P5",
+            fr: {
+              a: "5J",
+              n: "Quinte juste",
+              up: "« Ah ! vous dirai-je, maman »",
+              down: "« Les Pierrafeu » (générique)",
+            },
+            en: {
+              a: "P5",
+              n: "Perfect 5th",
+              up: "“Star Wars” main theme",
+              down: "“The Flintstones”",
+            },
+          },
+          {
+            s: 8,
+            k: "m6",
+            fr: {
+              a: "6m",
+              n: "Sixte mineure",
+              up: "« The Entertainer » (3e et 4e notes)",
+              down: "« Love Story » (thème)",
+            },
+            en: {
+              a: "m6",
+              n: "Minor 6th",
+              up: "“The Entertainer” (3rd to 4th note)",
+              down: "“Love Story” theme",
+            },
+          },
+          {
+            s: 9,
+            k: "M6",
+            fr: {
+              a: "6M",
+              n: "Sixte majeure",
+              up: "« My Bonnie »",
+              down: "« Nobody Knows the Trouble I’ve Seen »",
+            },
+            en: {
+              a: "M6",
+              n: "Major 6th",
+              up: "“My Bonnie Lies over the Ocean”",
+              down: "“Nobody Knows the Trouble I’ve Seen”",
+            },
+          },
+          {
+            s: 10,
+            k: "m7",
+            fr: {
+              a: "7m",
+              n: "Septième mineure",
+              up: "« Somewhere » (West Side Story)",
+              down: "",
+            },
+            en: {
+              a: "m7",
+              n: "Minor 7th",
+              up: "“Somewhere” (West Side Story)",
+              down: "",
+            },
+          },
+          {
+            s: 11,
+            k: "M7",
+            fr: {
+              a: "7M",
+              n: "Septième majeure",
+              up: "« Take On Me » (refrain)",
+              down: "",
+            },
+            en: {
+              a: "M7",
+              n: "Major 7th",
+              up: "“Take On Me” (chorus)",
+              down: "",
+            },
+          },
+          {
+            s: 12,
+            k: "P8",
+            fr: {
+              a: "8ve",
+              n: "Octave",
+              up: "« Over the Rainbow » (Le Magicien d’Oz)",
+              down: "",
+            },
+            en: {
+              a: "P8",
+              n: "Octave",
+              up: "“Somewhere over the Rainbow”",
+              down: "",
+            },
+          },
+        ];
+        const DEFAULT_ON = new Set(["M2", "m3", "M3", "P4", "P5", "P8"]);
+        const VOICES = [
+          [40, 64],
+          [43, 67],
+          [48, 72],
+          [53, 77],
+          [60, 84],
+        ];
+
+        let lang = "fr";
+        try {
+          const l = localStorage.getItem("intervalSingerLang");
+          if (l === "fr" || l === "en") lang = l;
+        } catch (e) {}
+        const t = () => T[lang];
+        const L = (iv) => iv[lang];
+
+        /* Noms de notes : en français, le do central est Do3 ; en anglais, C4 */
+        function noteName(m) {
+          const sys = $("names").value;
+          const oct = Math.floor(m / 12) - (sys === "sol" ? 2 : 1);
+          return NAMES[sys][((m % 12) + 12) % 12] + oct;
+        }
+
+        /* ---------- réglages ---------- */
+        const chips = $("chips");
+        INTERVALS.forEach((iv) => {
+          const l = document.createElement("label");
+          l.className = "chip";
+          l.innerHTML = `<input type="checkbox" value="${iv.k}" ${DEFAULT_ON.has(iv.k) ? "checked" : ""}><span></span>`;
+          chips.appendChild(l);
+        });
+        function fillRange() {
+          const lo = $("low").value,
+            hi = $("high").value;
+          ["low", "high"].forEach((id) => {
+            const sel = $(id);
+            sel.innerHTML = "";
+            for (let m = 36; m <= 88; m++) {
+              const o = document.createElement("option");
+              o.value = m;
+              o.textContent = noteName(m);
+              sel.appendChild(o);
+            }
+          });
+          if (lo) {
+            $("low").value = lo;
+            $("high").value = hi;
+          }
+        }
+        function fillVoices() {
+          const cur = $("voice").value || "2";
+          const sel = $("voice");
+          sel.innerHTML = "";
+          VOICES.forEach(([a, b], i) => {
+            const o = document.createElement("option");
+            o.value = i;
+            o.textContent = `${t().voices[i]} (${noteName(a)}–${noteName(b)})`;
+            sel.appendChild(o);
+          });
+          const o = document.createElement("option");
+          o.value = "custom";
+          o.textContent = t().custom;
+          sel.appendChild(o);
+          sel.value = cur;
+        }
+        function applyVoice() {
+          const v = $("voice").value;
+          if (v === "custom") return;
+          const [a, b] = VOICES[+v];
+          $("low").value = a;
+          $("high").value = b;
+        }
+        $("voice").addEventListener("change", applyVoice);
+        ["low", "high"].forEach((id) =>
+          $(id).addEventListener("change", () => {
+            $("voice").value = "custom";
+          }),
+        );
+        $("names").addEventListener("change", () => {
+          fillRange();
+          fillVoices();
+          renderPrompt();
+        });
+        const updLabels = () => {
+          $("tolVal").textContent = t().tolFmt(+$("tol").value);
+          $("holdVal").textContent = t().holdFmt(+$("hold").value);
+        };
+        $("tol").addEventListener("input", updLabels);
+        $("hold").addEventListener("input", updLabels);
+        ["showTarget", "showHint"].forEach((id) =>
+          $(id).addEventListener("change", renderPrompt),
+        );
+        $("drone").addEventListener("change", () => {
+          if (!$("drone").checked) stopDrone();
+          else if (ex && ex.stage !== "done") startDrone();
+        });
+
+        let lastStatus = null; // {key, args, cls} pour retraduire le message affiché
+        function setStatus(key, args = [], cls = "") {
+          lastStatus = key ? { key, args, cls } : null;
+          const s = $("status");
+          if (!key) {
+            s.textContent = "";
+            s.className = "status";
+            return;
+          }
+          const v = t()[key];
+          s.textContent = typeof v === "function" ? v(...args) : v;
+          s.className = "status " + cls;
+        }
+
+        function applyLang() {
+          document.documentElement.lang = lang;
+          document.title = t().title;
+          document.querySelectorAll("[data-i18n]").forEach((el) => {
+            el.textContent = t()[el.dataset.i18n];
+          });
+          document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+            el.innerHTML = t()[el.dataset.i18nHtml];
+          });
+          $("trace").setAttribute("aria-label", t().canvasLabel);
+          chips.querySelectorAll("label").forEach((l, i) => {
+            const d = L(INTERVALS[i]);
+            l.title = d.n;
+            l.querySelector("span").textContent = d.a;
+            l.querySelector("input").setAttribute("aria-label", d.n);
+          });
+          $("startBtn").textContent = micOn ? t().newInterval : t().start;
+          fillRange();
+          fillVoices();
+          updLabels();
+          renderPrompt();
+          renderStats();
+          if (lastStatus)
+            setStatus(lastStatus.key, lastStatus.args, lastStatus.cls);
+        }
+        $("lang").addEventListener("change", () => {
+          lang = $("lang").value;
+          $("names").value = lang === "fr" ? "sol" : "en"; // noms de notes adaptés à la langue
+          try {
+            localStorage.setItem("intervalSingerLang", lang);
+          } catch (e) {}
+          applyLang();
+        });
+
+        /* ---------- stats ---------- */
+        let stats = {};
+        try {
+          stats =
+            JSON.parse(localStorage.getItem("intervalSingerStats") || "{}") ||
+            {};
+        } catch (e) {
+          stats = {};
+        }
+        function saveStats() {
+          try {
+            localStorage.setItem("intervalSingerStats", JSON.stringify(stats));
+          } catch (e) {}
+        }
+        function renderStats() {
+          const body = $("statsBody");
+          body.innerHTML = "";
+          const keys = INTERVALS.filter((iv) => stats[iv.k]);
+          $("statsEmpty").style.display = keys.length ? "none" : "";
+          keys.forEach((iv) => {
+            const s = stats[iv.k],
+              d = L(iv);
+            const pct = s.tries ? Math.round((100 * s.clean) / s.tries) : 0;
+            const avg = s.hits ? Math.round(s.centsSum / s.hits) : "–";
+            const tr = document.createElement("tr");
+            tr.innerHTML = `<td>${d.a} <span class="small">${d.n}</span></td><td>${s.tries}</td><td>${pct}${lang === "fr" ? NB : ""}%</td><td>${avg}</td>`;
+            body.appendChild(tr);
+          });
+        }
+        $("resetStats").addEventListener("click", () => {
+          stats = {};
+          saveStats();
+          renderStats();
+        });
+
+        /* ---------- audio ---------- */
+        let ctx = null,
+          master = null,
+          drone = null,
+          quietUntil = 0;
+        const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+        function ensureCtx() {
+          if (!ctx) {
+            ctx = new (window.AudioContext || window.webkitAudioContext)();
+            master = ctx.createGain();
+            master.gain.value = 0.5;
+            master.connect(ctx.destination);
+          }
+          if (ctx.state === "suspended") ctx.resume();
+        }
+        function playNote(m, dur = 1.1, when = 0) {
+          ensureCtx();
+          const t0 = ctx.currentTime + 0.03 + when;
+          const g = ctx.createGain();
+          g.connect(master);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.exponentialRampToValueAtTime(0.5, t0 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.25, t0 + 0.25);
+          g.gain.setValueAtTime(0.25, t0 + dur - 0.15);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          [
+            [1, "triangle", 1],
+            [2, "sine", 0.25],
+            [3, "sine", 0.08],
+          ].forEach(([mul, type, amp]) => {
+            const o = ctx.createOscillator();
+            o.type = type;
+            o.frequency.value = hz(m) * mul;
+            const og = ctx.createGain();
+            og.gain.value = amp;
+            o.connect(og);
+            og.connect(g);
+            o.start(t0);
+            o.stop(t0 + dur + 0.05);
+          });
+          quietUntil = Math.max(quietUntil, t0 + dur + 0.2);
+          return t0 + dur - ctx.currentTime;
+        }
+        function startDrone() {
+          if (!ctx || !ex || drone) return;
+          const o = ctx.createOscillator(),
+            g = ctx.createGain();
+          o.type = "sine";
+          o.frequency.value = hz(ex.root);
+          g.gain.setValueAtTime(0.0001, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.4);
+          o.connect(g);
+          g.connect(master);
+          o.start();
+          drone = { o, g };
+        }
+        function stopDrone() {
+          if (!drone) return;
+          const { o, g } = drone;
+          drone = null;
+          g.gain.cancelScheduledValues(ctx.currentTime);
+          g.gain.setValueAtTime(g.gain.value, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.3);
+          o.stop(ctx.currentTime + 0.35);
+        }
+
+        /* ---------- détection de hauteur (YIN) ---------- */
+        let analyser = null,
+          buf = null,
+          yinBuf = null,
+          micOn = false;
+        async function startMic() {
+          ensureCtx();
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: false,
+              noiseSuppression: false,
+              autoGainControl: false,
+            },
+          });
+          const src = ctx.createMediaStreamSource(stream);
+          analyser = ctx.createAnalyser();
+          analyser.fftSize = 2048;
+          src.connect(analyser);
+          buf = new Float32Array(analyser.fftSize);
+          yinBuf = new Float32Array(analyser.fftSize / 2);
+          micOn = true;
+        }
+        function detectPitch() {
+          analyser.getFloatTimeDomainData(buf);
+          let rms = 0;
+          for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
+          rms = Math.sqrt(rms / buf.length);
+          if (rms < 0.012) return -1;
+          const sr = ctx.sampleRate,
+            W = buf.length / 2;
+          const minTau = Math.floor(sr / 1200),
+            maxTau = Math.min(W - 1, Math.floor(sr / 60));
+          yinBuf[0] = 1;
+          let run = 0;
+          for (let tau = 1; tau <= maxTau; tau++) {
+            let s = 0;
+            for (let j = 0; j < W; j++) {
+              const d = buf[j] - buf[j + tau];
+              s += d * d;
+            }
+            run += s;
+            yinBuf[tau] = run ? (s * tau) / run : 1;
+          }
+          let tau = -1;
+          for (let k = minTau; k <= maxTau; k++) {
+            if (yinBuf[k] < 0.12) {
+              while (k + 1 <= maxTau && yinBuf[k + 1] < yinBuf[k]) k++;
+              tau = k;
+              break;
+            }
+          }
+          if (tau < 0) return -1;
+          let better = tau;
+          if (tau > 1 && tau < maxTau) {
+            const a = yinBuf[tau - 1],
+              b = yinBuf[tau],
+              c = yinBuf[tau + 1],
+              den = a + c - 2 * b;
+            if (den) better = tau + (a - c) / (2 * den);
+          }
+          return sr / better;
+        }
+
+        /* ---------- déroulement d'un exercice ---------- */
+        let ex = null,
+          hist = [],
+          holdAcc = 0,
+          nextTimer = null,
+          trace = [],
+          lastT = 0;
+        const selected = () =>
+          [...chips.querySelectorAll("input:checked")].map((i) =>
+            INTERVALS.find((v) => v.k === i.value),
+          );
+
+        function pickInterval(list) {
+          const w = list.map((iv) => {
+            const s = stats[iv.k];
+            return s && s.tries ? 1 + 2 * (1 - s.clean / s.tries) : 2;
+          });
+          let r = Math.random() * w.reduce((a, b) => a + b, 0);
+          for (let i = 0; i < list.length; i++) {
+            r -= w[i];
+            if (r <= 0) return list[i];
+          }
+          return list[list.length - 1];
+        }
+        function newExercise() {
+          clearTimeout(nextTimer);
+          stopDrone();
+          const list = selected();
+          if (!list.length) {
+            setStatus("pickOne", [], "warn");
+            return;
+          }
+          const lo = +$("low").value,
+            hi = +$("high").value;
+          const iv = pickInterval(list);
+          const d = $("dir").value,
+            sign =
+              d === "up" ? 1 : d === "down" ? -1 : Math.random() < 0.5 ? 1 : -1;
+          const minR = sign > 0 ? lo : lo + iv.s,
+            maxR = sign > 0 ? hi - iv.s : hi;
+          if (maxR < minR) {
+            setStatus("tooNarrow", [], "warn");
+            return;
+          }
+          const root = minR + Math.floor(Math.random() * (maxR - minR + 1));
+          ex = {
+            iv,
+            sign,
+            root,
+            target: root + sign * iv.s,
+            stage: $("matchRoot").checked ? "root" : "target",
+            revealed: false,
+            cents: [],
+            counted: false,
+          };
+          holdAcc = 0;
+          trace = [];
+          hist = [];
+          renderPrompt();
+          const len = playNote(ex.root);
+          setTimeout(() => {
+            if ($("drone").checked && ex.stage !== "done") startDrone();
+          }, len * 1000);
+          if (ex.stage === "root") setStatus("singRootFirst");
+          else setStatus("singTarget", [sign > 0]);
+        }
+        function renderPrompt() {
+          if (!ex) {
+            $("ivName").textContent = t().ready;
+            $("ivSub").textContent = t().pressStart;
+            return;
+          }
+          const { iv, sign } = ex,
+            d = L(iv);
+          $("ivName").innerHTML =
+            `${d.n}<span class="dir">${sign > 0 ? "↑" : "↓"}</span>`;
+          const hint = sign > 0 ? d.up : d.down;
+          $("ivSub").textContent =
+            $("showHint").checked && hint
+              ? t().thinkOf(hint)
+              : t().semis(iv.s, sign > 0);
+          $("rootName").textContent = noteName(ex.root);
+          $("targetName").textContent =
+            $("showTarget").checked || ex.stage === "done"
+              ? noteName(ex.target)
+              : "?";
+        }
+        function goal() {
+          return ex.stage === "root" ? ex.root : ex.target;
+        }
+        function success() {
+          if (ex.stage === "root") {
+            ex.stage = "target";
+            holdAcc = 0;
+            setStatus("goodRoot", [ex.sign > 0], "ok");
+            return;
+          }
+          ex.stage = "done";
+          stopDrone();
+          const avg = ex.cents.length
+            ? ex.cents.reduce((a, b) => a + Math.abs(b), 0) / ex.cents.length
+            : 0;
+          record(true, avg);
+          renderPrompt();
+          setStatus("inTune", [ex.target, Math.round(avg), ex.revealed], "ok");
+          playNote(ex.root, 0.6);
+          playNote(ex.target, 0.9, 0.6);
+          if ($("autoNext").checked) nextTimer = setTimeout(newExercise, 2600);
+        }
+        function record(hit, avg) {
+          if (ex.counted) return;
+          ex.counted = true;
+          const s =
+            stats[ex.iv.k] ||
+            (stats[ex.iv.k] = { tries: 0, clean: 0, hits: 0, centsSum: 0 });
+          s.tries++;
+          if (hit) {
+            s.hits++;
+            s.centsSum += avg;
+            if (!ex.revealed) s.clean++;
+          }
+          saveStats();
+          renderStats();
+        }
+
+        /* Intervalle réellement chanté par rapport à la note de départ */
+        function sungIntervalName(n) {
+          if (n === 0) return t().unison;
+          const a = Math.abs(n),
+            arrow = n > 0 ? "↑" : "↓";
+          if (a > 12) return `${t().semisShort(a)} ${arrow}`;
+          return `${L(INTERVALS[a - 1]).n} ${arrow}`;
+        }
+
+        /* ---------- boucle principale ---------- */
+        function median(a) {
+          const b = [...a].sort((x, y) => x - y);
+          return b[b.length >> 1];
+        }
+        function loop(ts) {
+          const dt = lastT ? Math.min(0.1, (ts - lastT) / 1000) : 0;
+          lastT = ts;
+          let m = null,
+            cents = null;
+          if (micOn && ex && ctx.currentTime > quietUntil) {
+            const f = detectPitch();
+            if (f > 0) {
+              hist.push(69 + 12 * Math.log2(f / 440));
+              if (hist.length > 5) hist.shift();
+            } else hist.length = 0;
+            if (hist.length >= 3) m = median(hist);
+          } else hist.length = 0;
+
+          const tol = +$("tol").value,
+            need = +$("hold").value;
+          if (m !== null && ex && ex.stage !== "done") {
+            const g = goal();
+            let diff = m - g;
+            if ($("anyOctave").checked) diff = (((diff % 12) + 18) % 12) - 6;
+            cents = diff * 100;
+            const ok = Math.abs(cents) <= tol;
+            if (ok) {
+              holdAcc += dt;
+              if (ex.stage === "target") ex.cents.push(cents);
+            } else holdAcc = Math.max(0, holdAcc - dt * 1.5);
+            trace.push({ t: ts / 1000, m: g + diff, ok });
+            if (holdAcc >= need) success();
+          } else if (ex && ex.stage !== "done") {
+            holdAcc = Math.max(0, holdAcc - dt);
+            trace.push({ t: ts / 1000, m: null });
+          }
+          $("youNote").textContent = m !== null ? noteName(Math.round(m)) : "–";
+          $("sungIv").textContent =
+            m !== null && ex ? sungIntervalName(Math.round(m) - ex.root) : "–";
+          $("cents").textContent =
+            cents !== null ? t().cents(Math.round(cents)) : "–";
+          $("cents").style.color =
+            cents === null
+              ? ""
+              : Math.abs(cents) <= tol
+                ? "var(--ok)"
+                : "var(--warn)";
+          $("holdBar").style.width =
+            ex && ex.stage === "done"
+              ? "100%"
+              : `${Math.min(100, (100 * holdAcc) / need)}%`;
+          draw(ts / 1000, tol);
+          requestAnimationFrame(loop);
+        }
+
+        /* ---------- dessin ---------- */
+        const cv = $("trace"),
+          c2 = cv.getContext("2d");
+        function draw(now, tol) {
+          const dpr = window.devicePixelRatio || 1,
+            W = cv.clientWidth,
+            H = cv.clientHeight;
+          if (cv.width !== W * dpr || cv.height !== H * dpr) {
+            cv.width = W * dpr;
+            cv.height = H * dpr;
+          }
+          c2.setTransform(dpr, 0, 0, dpr, 0, 0);
+          c2.clearRect(0, 0, W, H);
+          if (!ex) return;
+          const cs = getComputedStyle(document.documentElement),
+            col = (n) => cs.getPropertyValue(n).trim();
+          const lo = Math.min(ex.root, ex.target) - 3,
+            hi = Math.max(ex.root, ex.target) + 3;
+          const left = 60,
+            y = (m) => H - 10 - ((m - lo) / (hi - lo)) * (H - 20);
+          c2.font = "12px system-ui, sans-serif";
+          c2.textBaseline = "middle";
+          for (let n = Math.ceil(lo); n <= hi; n++) {
+            const yy = y(n),
+              natural = [0, 2, 4, 5, 7, 9, 11].includes(((n % 12) + 12) % 12);
+            c2.strokeStyle = col("--line");
+            c2.globalAlpha = natural ? 1 : 0.45;
+            c2.lineWidth = 1;
+            c2.beginPath();
+            c2.moveTo(left, yy);
+            c2.lineTo(W, yy);
+            c2.stroke();
+            c2.globalAlpha = 1;
+            const hidden =
+              n === ex.target &&
+              !$("showTarget").checked &&
+              ex.stage !== "done";
+            if ((natural || n === ex.root || n === ex.target) && !hidden) {
+              c2.fillStyle = col("--muted");
+              c2.fillText(noteName(n), 8, yy);
+            }
+          }
+          c2.strokeStyle = col("--root");
+          c2.lineWidth = 2;
+          c2.setLineDash([6, 5]);
+          c2.beginPath();
+          c2.moveTo(left, y(ex.root));
+          c2.lineTo(W, y(ex.root));
+          c2.stroke();
+          c2.setLineDash([]);
+          const g = goal(),
+            bandH = Math.abs(y(g + tol / 100) - y(g - tol / 100));
+          c2.fillStyle = col("--band-soft");
+          c2.fillRect(left, y(g + tol / 100), W - left, bandH);
+          c2.strokeStyle = col("--band");
+          c2.lineWidth = 2;
+          c2.beginPath();
+          c2.moveTo(left, y(g));
+          c2.lineTo(W, y(g));
+          c2.stroke();
+          if (ex.stage === "target" && !$("showTarget").checked) {
+            c2.fillStyle = col("--band");
+            c2.fillText("?", 8, y(g));
+          }
+          const span = 6;
+          trace = trace.filter((p) => now - p.t < span + 0.2);
+          c2.lineWidth = 3;
+          c2.lineCap = "round";
+          c2.lineJoin = "round";
+          let prev = null;
+          for (const p of trace) {
+            if (p.m === null || p.m < lo - 0.5 || p.m > hi + 0.5) {
+              prev = null;
+              continue;
+            }
+            const x = left + (1 - (now - p.t) / span) * (W - left),
+              yy = y(p.m);
+            if (prev) {
+              c2.strokeStyle = p.ok ? col("--ok") : col("--trace");
+              c2.beginPath();
+              c2.moveTo(prev.x, prev.y);
+              c2.lineTo(x, yy);
+              c2.stroke();
+            }
+            prev = { x, y: yy };
+          }
+        }
+
+        /* ---------- boutons et clavier ---------- */
+        $("startBtn").addEventListener("click", async () => {
+          if (micOn) {
+            newExercise();
+            return;
+          }
+          try {
+            await startMic();
+            $("startBtn").textContent = t().newInterval;
+            ["rootBtn", "targetBtn", "bothBtn", "nextBtn"].forEach(
+              (id) => ($(id).disabled = false),
+            );
+            newExercise();
+          } catch (e) {
+            setStatus("micBlocked", [], "warn");
+          }
+        });
+        $("rootBtn").addEventListener("click", () => {
+          if (ex) playNote(ex.root);
+        });
+        $("targetBtn").addEventListener("click", () => {
+          if (!ex) return;
+          if (ex.stage !== "done") ex.revealed = true;
+          playNote(ex.target);
+        });
+        $("bothBtn").addEventListener("click", () => {
+          if (!ex) return;
+          if (ex.stage !== "done") ex.revealed = true;
+          playNote(ex.root, 1.6);
+          playNote(ex.target, 1.6);
+        });
+        $("nextBtn").addEventListener("click", () => {
+          if (ex && ex.stage !== "done") record(false, 0);
+          newExercise();
+        });
+        document.addEventListener("keydown", (e) => {
+          if (
+            !micOn ||
+            e.target.matches("input,select") ||
+            (e.target.matches("button") && e.key === " ")
+          )
+            return;
+          const k = e.key.toLowerCase();
+          if (k === " ") {
+            e.preventDefault();
+            $("rootBtn").click();
+          } else if (k === "t") $("targetBtn").click();
+          else if (k === "b") $("bothBtn").click();
+          else if (k === "n") $("nextBtn").click();
+        });
+
+        /* ---------- démarrage ---------- */
+        $("lang").value = lang;
+        $("names").value = lang === "fr" ? "sol" : "en";
+        applyLang();
+        applyVoice();
+        requestAnimationFrame(loop);
+      })();
+    </script>
+  </body>
+</html>
